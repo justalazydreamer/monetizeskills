@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>0 → AI Automation Engineer // Tactical Study HUD</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Chakra Petch"', 'sans-serif'],
+            sans: ['"Inter"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            void: '#07090f',
+            panel: '#0d111a',
+            panelLight: '#131926',
+            cyanNeon: '#00f0ff',
+            crimsonNeon: '#ff2a6d',
+            amberNeon: '#ffb800',
+            emeraldNeon: '#05ffa1',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --cyan: #00f0ff;
+      --crimson: #ff2a6d;
+      --amber: #ffb800;
+      --emerald: #05ffa1;
+      --bg: #07090f;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: #e2e8f0;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(0, 240, 255, 0.06) 0%, transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(255, 42, 109, 0.06) 0%, transparent 40%),
+        linear-gradient(rgba(0, 240, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      min-height: 100vh;
+    }
+
+    /* Anime HUD Chamfered Corner Accent */
+    .hud-card {
+      background: linear-gradient(145deg, rgba(16, 22, 34, 0.92), rgba(10, 14, 22, 0.96));
+      border: 1px solid rgba(0, 240, 255, 0.18);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      position: relative;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .hud-card:hover {
+      border-color: rgba(0, 240, 255, 0.42);
+      box-shadow: 0 10px 35px rgba(0, 240, 255, 0.08);
+    }
+
+    .hud-card::before {
+      content: "";
+      position: absolute;
+      top: -1px;
+      left: -1px;
+      width: 14px;
+      height: 14px;
+      border-top: 2px solid var(--cyan);
+      border-left: 2px solid var(--cyan);
+      border-top-left-radius: 0.75rem;
+      pointer-events: none;
+    }
+
+    .hud-card::after {
+      content: "";
+      position: absolute;
+      bottom: -1px;
+      right: -1px;
+      width: 14px;
+      height: 14px;
+      border-bottom: 2px solid var(--crimson);
+      border-right: 2px solid var(--crimson);
+      border-bottom-right-radius: 0.75rem;
+      pointer-events: none;
+    }
+
+    /* Boss / Project Card Styling */
+    .boss-box {
+      background: linear-gradient(135deg, rgba(255, 42, 109, 0.1), rgba(13, 17, 26, 0.95));
+      border: 1px solid rgba(255, 42, 109, 0.35);
+    }
+    .boss-box.cleared {
+      background: linear-gradient(135deg, rgba(5, 255, 161, 0.1), rgba(13, 17, 26, 0.95));
+      border-color: rgba(5, 255, 161, 0.45);
+    }
+
+    /* Custom Checkbox */
+    .cyber-check {
+      appearance: none;
+      width: 1.35rem;
+      height: 1.35rem;
+      min-width: 1.35rem;
+      border: 1.5px solid rgba(0, 240, 255, 0.5);
+      border-radius: 0.35rem;
+      background: rgba(7, 9, 15, 0.85);
+      cursor: pointer;
+      display: grid;
+      place-content: center;
+      transition: all 0.15s ease;
+    }
+    .cyber-check:hover {
+      border-color: var(--cyan);
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
+    }
+    .cyber-check:checked {
+      background: var(--cyan);
+      border-color: var(--cyan);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.55);
+    }
+    .cyber-check:checked::before {
+      content: "✓";
+      color: #07090f;
+      font-weight: 900;
+      font-size: 0.85rem;
+      line-height: 1;
+    }
+
+    .boss-check {
+      border-color: rgba(255, 42, 109, 0.65);
+    }
+    .boss-check:hover {
+      border-color: var(--crimson);
+      box-shadow: 0 0 10px rgba(255, 42, 109, 0.4);
+    }
+    .boss-check:checked {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      box-shadow: 0 0 12px rgba(5, 255, 161, 0.6);
+    }
+
+    /* Link Pill */
+    .quest-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.35rem 0.7rem;
+      border-radius: 0.45rem;
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid rgba(0, 240, 255, 0.28);
+      color: #67f7ff;
+      font-size: 0.82rem;
+      font-weight: 500;
+      transition: all 0.15s ease;
+      word-break: break-word;
+    }
+    .quest-link:hover {
+      background: rgba(0, 240, 255, 0.18);
+      border-color: #00f0ff;
+      color: #ffffff;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 14px rgba(0, 240, 255, 0.22);
+    }
+
+    /* XP Bar Shimmer */
+    @keyframes scanShimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(200%); }
+    }
+    .xp-shimmer {
+      position: relative;
+      overflow: hidden;
+    }
+    .xp-shimmer::after {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; bottom: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+      animation: scanShimmer 2.6s infinite linear;
+    }
+
+    /* Toast Notification */
+    #toast-container {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyanNeon selection:text-void">
+
+  <!-- Top Tactical Command Bar -->
+  <header class="sticky top-0 z-40 border-b border-cyanNeon/20 bg-void/90 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-cyanNeon/10 border border-cyanNeon/50 flex items-center justify-center font-display font-bold text-cyanNeon text-lg shadow-[0_0_15px_rgba(0,240,255,0.2)]">
+          AI
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-mono uppercase tracking-widest text-cyanNeon">LEAN ROADMAP // PYTHON → API → N8N → LLM → AGENTS → DEPLOY</span>
+            <span class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono bg-emeraldNeon/10 text-emeraldNeon border border-emeraldNeon/30 rounded">ONLINE</span>
+          </div>
+          <h1 class="font-display font-bold text-lg sm:text-xl tracking-wide text-white">
+            0 → AI AUTOMATION ENGINEER
+          </h1>
+        </div>
+      </div>
+
+      <!-- Focus Timer & Data Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Deep Work Timer (43m / 17m) -->
+        <div class="flex items-center gap-2 bg-panel border border-slate-700/80 rounded-lg px-2.5 py-1.5">
+          <span id="timer-mode-badge" class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-cyanNeon/15 text-cyanNeon">FOCUS</span>
+          <span id="timer-display" class="font-mono text-sm font-bold text-white tracking-wider">43:00</span>
+          <button onclick="toggleTimer()" id="timer-btn" class="px-2 py-0.5 text-xs font-mono font-semibold rounded bg-cyanNeon text-void hover:bg-cyan-300 transition">
+            START
+          </button>
+          <button onclick="switchTimerMode()" title="Switch 43m Focus / 17m Rest" class="px-1.5 py-0.5 text-xs font-mono text-slate-300 hover:text-cyanNeon transition">
+            ⇄
+          </button>
+          <button onclick="resetTimer()" title="Reset Timer" class="px-1.5 py-0.5 text-xs font-mono text-slate-400 hover:text-crimsonNeon transition">
+            ↺
+          </button>
+        </div>
+
+        <!-- Backup / Reset -->
+        <button onclick="exportProgress()" class="px-2.5 py-1.5 text-xs font-mono rounded-lg bg-panel border border-slate-700 hover:border-cyanNeon/60 text-slate-300 hover:text-white transition" title="Export Save JSON">
+          EXPORT
+        </button>
+        <button onclick="document.getElementById('import-file').click()" class="px-2.5 py-1.5 text-xs font-mono rounded-lg bg-panel border border-slate-700 hover:border-cyanNeon/60 text-slate-300 hover:text-white transition" title="Import Save JSON">
+          IMPORT
+        </button>
+        <input type="file" id="import-file" accept=".json" class="hidden" onchange="importProgress(event)" />
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- Hunter / Engineer Status HUD -->
+    <section class="hud-card rounded-xl p-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+        <!-- Rank Badge & Title -->
+        <div class="lg:col-span-5 flex items-center gap-4">
+          <div id="rank-emblem" class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-gradient-to-br from-cyanNeon/20 to-crimsonNeon/20 border-2 border-cyanNeon flex flex-col items-center justify-center shrink-0 shadow-[0_0_25px_rgba(0,240,255,0.2)]">
+            <span class="text-[10px] font-mono text-slate-400 uppercase">RANK</span>
+            <span id="rank-letter" class="font-display font-bold text-3xl sm:text-4xl text-cyanNeon leading-none">E</span>
+          </div>
+          <div>
+            <div class="text-xs font-mono text-amberNeon uppercase tracking-wider" id="rank-subtitle">INITIATE // LEVEL 1</div>
+            <h2 id="rank-title" class="font-display font-bold text-xl sm:text-2xl text-white tracking-wide">
+              E-Rank Trainee
+            </h2>
+            <p class="text-xs text-slate-400 mt-1">
+              Rule: <span class="text-slate-200 font-medium">Build the project first</span> before moving on to the next phase.
+            </p>
+          </div>
+        </div>
+
+        <!-- XP Bar & Stats -->
+        <div class="lg:col-span-7 space-y-3">
+          <div class="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <span class="text-xs font-mono text-slate-400 uppercase">EXPERIENCE POINTS</span>
+              <div class="font-mono text-lg font-bold text-white">
+                <span id="xp-current" class="text-cyanNeon">0</span> <span class="text-slate-500">/</span> <span id="xp-total">5000</span> XP
+              </div>
+            </div>
+            <div class="flex gap-4 text-right font-mono">
+              <div>
+                <div class="text-[10px] text-slate-400">TOPICS</div>
+                <div class="text-sm font-bold text-white"><span id="topics-done">0</span>/<span id="topics-total">20</span></div>
+              </div>
+              <div>
+                <div class="text-[10px] text-slate-400">BOSS PROJECTS</div>
+                <div class="text-sm font-bold text-crimsonNeon"><span id="projects-done">0</span>/6</div>
+              </div>
+              <div>
+                <div class="text-[10px] text-slate-400">SYNC RATE</div>
+                <div class="text-sm font-bold text-emeraldNeon" id="completion-pct">0%</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="w-full h-3.5 bg-void rounded-full p-0.5 border border-slate-700/80 overflow-hidden">
+            <div id="xp-bar" class="h-full rounded-full bg-gradient-to-r from-cyanNeon via-blue-400 to-emeraldNeon xp-shimmer transition-all duration-500" style="width: 0%"></div>
+          </div>
+
+          <!-- Phase Filter Pills -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div class="flex flex-wrap gap-1.5" id="phase-filters">
+              <button onclick="setFilter('all')" data-filter="all" class="filter-btn active px-2.5 py-1 rounded-md text-xs font-mono font-semibold bg-cyanNeon text-void transition">
+                ALL PHASES (6)
+              </button>
+              <button onclick="setFilter('1')" data-filter="1" class="filter-btn px-2.5 py-1 rounded-md text-xs font-mono bg-panelLight text-slate-300 border border-slate-700 hover:border-cyanNeon/50 transition">
+                P1: PYTHON
+              </button>
+              <button onclick="setFilter('2')" data-filter="2" class="filter-btn px-2.5 py-1 rounded-md text-xs font-mono bg-panelLight text-slate-300 border border-slate-700 hover:border-cyanNeon/50 transition">
+                P2: APIS
+              </button>
+              <button onclick="setFilter('3')" data-filter="3" class="filter-btn px-2.5 py-1 rounded-md text-xs font-mono bg-panelLight text-slate-300 border border-slate-700 hover:border-cyanNeon/50 transition">
+                P3: N8N
+              </button>
+              <button onclick="setFilter('4')" data-filter="4" class="filter-btn px-2.5 py-1 rounded-md text-xs font-mono bg-panelLight text-slate-300 border border-slate-700 hover:border-cyanNeon/50 transition">
+                P4: LLM & RAG
+              </button>
+              <button onclick="setFilter('5')" data-filter="5" class="filter-btn px-2.5 py-1 rounded-md text-xs font-mono bg-panelLight text-slate-300 border border-slate-700 hover:border-cyanNeon/50 transition">
+                P5: AGENTS
+              </button>
+              <button onclick="setFilter('6')" data-filter="6" class="filter-btn px-2.5 py-1 rounded-md text-xs font-mono bg-panelLight text-slate-300 border border-slate-700 hover:border-cyanNeon/50 transition">
+                P6: PRODUCTION
+              </button>
+            </div>
+
+            <!-- Status Filter Pills -->
+            <div class="flex gap-1.5" id="status-filters">
+              <button onclick="setStatusFilter('all')" data-status="all" class="status-btn active px-2 py-1 rounded-md text-[11px] font-mono font-semibold bg-slate-200 text-void transition">
+                ALL
+              </button>
+              <button onclick="setStatusFilter('pending')" data-status="pending" class="status-btn px-2 py-1 rounded-md text-[11px] font-mono bg-panelLight text-slate-300 border border-slate-700 hover:border-cyanNeon/50 transition">
+                PENDING
+              </button>
+              <button onclick="setStatusFilter('completed')" data-status="completed" class="status-btn px-2 py-1 rounded-md text-[11px] font-mono bg-panelLight text-slate-300 border border-slate-700 hover:border-cyanNeon/50 transition">
+                COMPLETED
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Phases Container -->
+    <div id="phases-container" class="space-y-6"></div>
+
+    <!-- Things You Should Know (System Intel Briefing) -->
+    <section class="hud-card rounded-xl p-5 border-amberNeon/30">
+      <div class="flex items-center gap-2.5 mb-3">
+        <span class="px-2 py-0.5 rounded bg-amberNeon/15 border border-amberNeon/40 text-amberNeon font-mono text-xs font-bold">
+          SYSTEM INTEL
+        </span>
+        <h3 class="font-display font-bold text-lg text-white tracking-wide">
+          Things You Should Know
+        </h3>
+      </div>
+      <ul class="space-y-2.5 text-sm text-slate-300 leading-relaxed">
+        <li class="flex items-start gap-2.5">
+          <span class="text-amberNeon font-mono font-bold mt-0.5">▸</span>
+          <span><strong class="text-white">DeepLearning.AI:</strong> Short courses are <span class="text-amberNeon">"free for a limited time (beta)"</span>. Agentic AI is free audit only, meaning videos and forum access only, without quizzes, labs, or a certificate. Pro gives full access ($25–30/mo).</span>
+        </li>
+        <li class="flex items-start gap-2.5">
+          <span class="text-amberNeon font-mono font-bold mt-0.5">▸</span>
+          <span>Bloated and broken links from the previous TOC were removed. The 26h RAG course, broken Azure and OVH links, and UI Bakery vendor blog are gone.</span>
+        </li>
+        <li class="flex items-start gap-2.5">
+          <span class="text-amberNeon font-mono font-bold mt-0.5">▸</span>
+          <span><strong class="text-white">LangChain RAG tutorial:</strong> Currently, the tutorial uses Deep Agents and requires an OpenAI key. That is why Chroma is used here instead.</span>
+        </li>
+      </ul>
+    </section>
+
+    <!-- Footer -->
+    <footer class="text-center text-xs font-mono text-slate-500 pb-8 pt-2 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>0 → AI AUTOMATION ENGINEER // LEAN TACTICAL HUD</span>
+      <button onclick="confirmResetAll()" class="text-slate-500 hover:text-crimsonNeon underline transition">
+        Reset All Progress
+      </button>
+    </footer>
+  </main>
+
+  <!-- Custom Reset Modal (No browser alert/confirm used) -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-void/80 backdrop-blur-sm p-4">
+    <div class="hud-card rounded-xl max-w-md w-full p-5 space-y-4">
+      <div class="font-display font-bold text-lg text-crimsonNeon">CONFIRM DATA WIPE</div>
+      <p class="text-sm text-slate-300">Are you sure you want to reset all XP, completed topics, and saved GitHub repository links?</p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeResetModal()" class="px-3 py-1.5 rounded-lg text-xs font-mono bg-panelLight border border-slate-700 text-slate-300 hover:text-white">
+          CANCEL
+        </button>
+        <button onclick="executeResetAll()" class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-crimsonNeon text-white hover:bg-rose-600">
+          WIPE SAVE DATA
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container"></div>
+
+  <script>
+    /**
+     * Exact Lean Roadmap Data in English (Zero missing links, zero extra links)
+     */
+    const ROADMAP = [
+      {
+        id: "1",
+        phaseLabel: "PHASE 01",
+        title: "Python & Tools",
+        duration: "~3–4 weeks",
+        topics: [
+          {
+            id: "p1_t1",
+            topic: "Python basics to OOP, errors, venv/pip",
+            xp: 100,
+            links: [
+              { label: "freeCodeCamp Python (8h, Dave Gray)", url: "https://www.youtube.com/watch?v=H2EJuAcrZYU" }
+            ]
+          },
+          {
+            id: "p1_t2",
+            topic: "Files, JSON/CSV, web scraping, scheduling, email",
+            xp: 100,
+            prefixText: "Automate the Boring Stuff: ",
+            separator: " · ",
+            links: [
+              { label: "ch. 10", url: "https://automatetheboringstuff.com/3e/chapter10.html" },
+              { label: "ch. 13", url: "https://automatetheboringstuff.com/3e/chapter13.html" },
+              { label: "ch. 18", url: "https://automatetheboringstuff.com/3e/chapter18.html" },
+              { label: "ch. 19", url: "https://automatetheboringstuff.com/3e/chapter19.html" },
+              { label: "ch. 20", url: "https://automatetheboringstuff.com/3e/chapter20.html" }
+            ]
+          },
+          {
+            id: "p1_t3",
+            topic: "Terminal/shell",
+            xp: 100,
+            links: [
+              { label: "Missing Semester: Shell", url: "https://missing.csail.mit.edu/2020/course-shell/" }
+            ]
+          },
+          {
+            id: "p1_t4",
+            topic: "Git + GitHub (repo, branch, commit, PR)",
+            xp: 100,
+            separator: " · ",
+            links: [
+              { label: "GitHub Hello World", url: "https://docs.github.com/en/get-started/start-your-journey/hello-world" },
+              { label: "Git Immersion", url: "https://gitimmersion.com/" }
+            ]
+          }
+        ],
+        project: {
+          id: "p1_proj",
+          label: "Boss Project",
+          description: "Script that scrapes/fetches data from the web, saves it to JSON/CSV, and sends an email. Push it to GitHub.",
+          xp: 500
+        }
+      },
+      {
+        id: "2",
+        phaseLabel: "PHASE 02",
+        title: "APIs",
+        duration: "~1–2 weeks",
+        topics: [
+          {
+            id: "p2_t1",
+            topic: "Sending requests (GET/POST, headers, JSON, status codes)",
+            xp: 100,
+            links: [
+              { label: "Postman quick start", url: "https://learning.postman.com/docs/getting-started/first-steps/sending-the-first-request/" }
+            ]
+          },
+          {
+            id: "p2_t2",
+            topic: "Using an API in Python",
+            xp: 100,
+            links: [
+              { label: "Requests Quickstart", url: "https://requests.readthedocs.io/en/latest/user/quickstart/" }
+            ]
+          },
+          {
+            id: "p2_t3",
+            topic: "Building your own API",
+            xp: 100,
+            links: [
+              { label: "FastAPI First Steps", url: "https://fastapi.tiangolo.com/tutorial/first-steps/" }
+            ]
+          }
+        ],
+        project: {
+          id: "p2_proj",
+          label: "Boss Project",
+          description: "FastAPI endpoint that accepts text and returns JSON.",
+          xp: 500
+        }
+      },
+      {
+        id: "3",
+        phaseLabel: "PHASE 03",
+        title: "n8n",
+        duration: "~2 weeks",
+        topics: [
+          {
+            id: "p3_t1",
+            topic: "First workflow, triggers, data flow",
+            xp: 100,
+            links: [
+              { label: "N8N101 Essentials (2–4h, free)", url: "https://learn.n8n.io/courses/n8n101" }
+            ]
+          },
+          {
+            id: "p3_t2",
+            topic: "Hands-on tutorial",
+            xp: 100,
+            links: [
+              { label: "Build your first workflow", url: "https://docs.n8n.io/try-it-out/tutorial-first-workflow/" }
+            ]
+          },
+          {
+            id: "p3_t3",
+            topic: "Webhooks (external triggers)",
+            xp: 100,
+            links: [
+              { label: "Webhook node docs", url: "https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.webhook/" }
+            ]
+          },
+          {
+            id: "p3_t4",
+            topic: "APIs and AI workflows",
+            xp: 100,
+            links: [
+              { label: "N8N102 and N8N103 on learn.n8n.io/courses", url: "https://learn.n8n.io/courses" }
+            ],
+            suffixText: "(Exact URLs were not verified, so search for them on the page)"
+          }
+        ],
+        project: {
+          id: "p3_proj",
+          label: "Boss Project",
+          description: "Webhook → AI step → save to data table, then publish.",
+          xp: 500
+        },
+        note: {
+          type: "Reminder",
+          text: "You need an n8n instance (Cloud free trial or self-host)."
+        }
+      },
+      {
+        id: "4",
+        phaseLabel: "PHASE 04",
+        title: "LLM & RAG",
+        duration: "~2 weeks",
+        topics: [
+          {
+            id: "p4_t1",
+            topic: "Prompting",
+            xp: 100,
+            links: [
+              { label: "Prompt engineering overview", url: "https://platform.openai.com/docs/guides/prompt-engineering" }
+            ]
+          },
+          {
+            id: "p4_t2",
+            topic: "Vector DB and embeddings (free, runs locally on your PC)",
+            xp: 100,
+            links: [
+              { label: "Chroma Getting Started", url: "https://docs.chroma.com/docs/overview/getting-started" }
+            ]
+          }
+        ],
+        project: {
+          id: "p4_proj",
+          label: "Boss Project",
+          description: "RAG Q&A over your own notes (for example, your BPS roadmap).",
+          xp: 500
+        },
+        note: {
+          type: "Warning",
+          text: "LLM API calls cost money. The LangChain docs include Ollama (local, free) as a supported provider."
+        }
+      },
+      {
+        id: "5",
+        phaseLabel: "PHASE 05",
+        title: "Agents",
+        duration: "~3–4 weeks",
+        topics: [
+          {
+            id: "p5_t1",
+            topic: "Agent patterns (reflection, tools, planning, multi-agent) and evals",
+            xp: 100,
+            links: [
+              { label: "Agentic AI, Andrew Ng (~10h)", url: "https://www.deeplearning.ai/courses/agentic-ai/" }
+            ]
+          },
+          {
+            id: "p5_t2",
+            topic: "Multi-agent in code",
+            xp: 100,
+            links: [
+              { label: "Practical Multi AI Agents with crewAI (~2h49m)", url: "https://www.deeplearning.ai/short-courses/practical-multi-ai-agents-and-advanced-use-cases-with-crewai/" }
+            ]
+          },
+          {
+            id: "p5_t3",
+            topic: "Stateful agents",
+            xp: 100,
+            links: [
+              { label: "LangGraph overview", url: "https://docs.langchain.com/oss/python/langgraph/overview" }
+            ]
+          },
+          {
+            id: "p5_t4",
+            topic: "MCP (connecting tools to AI)",
+            xp: 100,
+            links: [
+              { label: "MCP course with Anthropic (~2h)", url: "https://www.deeplearning.ai/short-courses/mcp-build-rich-context-ai-apps-with-anthropic/" }
+            ]
+          },
+          {
+            id: "p5_t5",
+            topic: "Security of AI apps (prompt injection, excessive agency)",
+            xp: 100,
+            links: [
+              { label: "OWASP LLM Top 10", url: "https://genai.owasp.org/llm-top-10/" }
+            ]
+          }
+        ],
+        project: {
+          id: "p5_proj",
+          label: "Boss Project",
+          description: "Agent with 2–3 tools that researches a topic and generates a report.",
+          xp: 500
+        }
+      },
+      {
+        id: "6",
+        phaseLabel: "PHASE 06",
+        title: "Production",
+        duration: "~2 weeks",
+        topics: [
+          {
+            id: "p6_t1",
+            topic: "Docker",
+            xp: 100,
+            links: [
+              { label: "Containerize an application", url: "https://docs.docker.com/get-started/workshop/02_our_app/" }
+            ]
+          },
+          {
+            id: "p6_t2",
+            topic: "Tracing and debugging",
+            xp: 100,
+            links: [
+              { label: "LangSmith tracing quickstart", url: "https://docs.smith.langchain.com/observability/how_to_guides/tracing/trace_with_langchain" }
+            ]
+          },
+          {
+            id: "p6_t3",
+            topic: "Evals",
+            xp: 100,
+            links: [
+              { label: "Evaluating AI Agents (~2h41m)", url: "https://www.deeplearning.ai/short-courses/evaluating-ai-agents/" }
+            ]
+          }
+        ],
+        project: {
+          id: "p6_proj",
+          label: "Capstone Project",
+          description: "Dockerize your agent, add tracing and 10 test cases, and document it in a GitHub README.",
+          xp: 500
+        }
+      }
+    ];
+
+    const RANKS = [
+      { minPct: 0, letter: "E", title: "E-Rank Trainee", subtitle: "INITIATE // LEVEL 1", color: "#94a3b8" },
+      { minPct: 18, letter: "D", title: "D-Rank Scripter", subtitle: "APPRENTICE // LEVEL 2", color: "#38bdf8" },
+      { minPct: 36, letter: "C", title: "C-Rank Integrator", subtitle: "OPERATOR // LEVEL 3", color: "#00f0ff" },
+      { minPct: 55, letter: "B", title: "B-Rank Architect", subtitle: "VETERAN // LEVEL 4", color: "#a855f7" },
+      { minPct: 75, letter: "A", title: "A-Rank Agentic Engineer", subtitle: "ELITE // LEVEL 5", color: "#ff2a6d" },
+      { minPct: 100, letter: "S", title: "S-Rank AI Automation Engineer", subtitle: "MONARCH // MAX LEVEL", color: "#ffb800" }
+    ];
+
+    const STORAGE_KEY = "ai_auto_eng_roadmap_en_v1";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            completed: parsed.completed || {},
+            repos: parsed.repos || {}
+          };
+        }
+      } catch (e) {
+        console.error("Failed to load state", e);
+      }
+      return { completed: {}, repos: {} };
+    }
+
+    let state = loadState();
+    let activeFilter = "all";
+    let activeStatusFilter = "all";
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error("Failed to save state", e);
+      }
+    }
+
+    function showToast(message, type = "cyan") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      const borderClass = type === "emerald" ? "border-emeraldNeon text-emeraldNeon" :
+                          type === "amber" ? "border-amberNeon text-amberNeon" :
+                          "border-cyanNeon text-cyanNeon";
+      toast.className = `px-4 py-2.5 rounded-lg bg-panel/95 border ${borderClass} font-mono text-xs shadow-lg backdrop-blur-md transition-all duration-300 translate-y-2 opacity-0`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove("translate-y-2", "opacity-0");
+      });
+
+      setTimeout(() => {
+        toast.classList.add("opacity-0", "translate-y-2");
+        setTimeout(() => toast.remove(), 300);
+      }, 2400);
+    }
+
+    function toggleItem(id, xp, isBoss = false) {
+      if (state.completed[id]) {
+        delete state.completed[id];
+        showToast(`-${xp} XP // Unchecked`, "amber");
+      } else {
+        state.completed[id] = true;
+        showToast(isBoss ? `BOSS CLEARED! +${xp} XP` : `QUEST COMPLETE! +${xp} XP`, isBoss ? "emerald" : "cyan");
+      }
+      saveState();
+      updateHUD();
+      renderPhases();
+    }
+
+    function updateRepo(projId, value) {
+      state.repos[projId] = value.trim();
+      saveState();
+      showToast("GitHub Repo URL saved!", "cyan");
+    }
+
+    function setFilter(filterVal) {
+      activeFilter = filterVal;
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        if (btn.dataset.filter === filterVal) {
+          btn.className = "filter-btn active px-2.5 py-1 rounded-md text-xs font-mono font-semibold bg-cyanNeon text-void transition";
+        } else {
+          btn.className = "filter-btn px-2.5 py-1 rounded-md text-xs font-mono bg-panelLight text-slate-300 border border-slate-700 hover:border-cyanNeon/50 transition";
+        }
+      });
+      renderPhases();
+    }
+
+    function setStatusFilter(statusVal) {
+      activeStatusFilter = statusVal;
+      document.querySelectorAll(".status-btn").forEach(btn => {
+        if (btn.dataset.status === statusVal) {
+          btn.className = "status-btn active px-2 py-1 rounded-md text-[11px] font-mono font-semibold bg-slate-200 text-void transition";
+        } else {
+          btn.className = "status-btn px-2 py-1 rounded-md text-[11px] font-mono bg-panelLight text-slate-300 border border-slate-700 hover:border-cyanNeon/50 transition";
+        }
+      });
+      renderPhases();
+    }
+
+    function updateHUD() {
+      let earnedXP = 0;
+      let totalXP = 0;
+      let topicsDone = 0;
+      let topicsTotal = 0;
+      let projectsDone = 0;
+
+      ROADMAP.forEach(phase => {
+        phase.topics.forEach(t => {
+          topicsTotal++;
+          totalXP += t.xp;
+          if (state.completed[t.id]) {
+            topicsDone++;
+            earnedXP += t.xp;
+          }
+        });
+        totalXP += phase.project.xp;
+        if (state.completed[phase.project.id]) {
+          projectsDone++;
+          earnedXP += phase.project.xp;
+        }
+      });
+
+      const pct = totalXP > 0 ? Math.round((earnedXP / totalXP) * 100) : 0;
+
+      document.getElementById("xp-current").textContent = earnedXP;
+      document.getElementById("xp-total").textContent = totalXP;
+      document.getElementById("topics-done").textContent = topicsDone;
+      document.getElementById("topics-total").textContent = topicsTotal;
+      document.getElementById("projects-done").textContent = projectsDone;
+      document.getElementById("completion-pct").textContent = `${pct}%`;
+      document.getElementById("xp-bar").style.width = `${pct}%`;
+
+      // Determine Rank
+      let currentRank = RANKS[0];
+      for (const r of RANKS) {
+        if (pct >= r.minPct) currentRank = r;
+      }
+
+      const rankLetterEl = document.getElementById("rank-letter");
+      const rankEmblemEl = document.getElementById("rank-emblem");
+      rankLetterEl.textContent = currentRank.letter;
+      rankLetterEl.style.color = currentRank.color;
+      rankEmblemEl.style.borderColor = currentRank.color;
+      document.getElementById("rank-title").textContent = currentRank.title;
+      document.getElementById("rank-subtitle").textContent = currentRank.subtitle;
+    }
+
+    function renderLinksHTML(topicObj) {
+      const sep = topicObj.separator || " ";
+      const linksMarkup = topicObj.links.map(link => `
+        <a href="${link.url}" target="_blank" rel="noopener noreferrer" class="quest-link">
+          <span>${link.label}</span>
+          <svg class="w-3.5 h-3.5 shrink-0 opacity-80" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+          </svg>
+        </a>
+      `).join(`<span class="text-slate-500 font-mono mx-0.5">${sep}</span>`);
+
+      return `
+        <div class="flex flex-wrap items-center gap-1.5 mt-2">
+          ${topicObj.prefixText ? `<span class="text-xs font-mono text-slate-400">${topicObj.prefixText}</span>` : ""}
+          ${linksMarkup}
+          ${topicObj.suffixText ? `<span class="text-xs text-slate-400">${topicObj.suffixText}</span>` : ""}
+        </div>
+      `;
+    }
+
+    function renderPhases() {
+      const container = document.getElementById("phases-container");
+      const filtered = activeFilter === "all"
+        ? ROADMAP
+        : ROADMAP.filter(p => p.id === activeFilter);
+
+      container.innerHTML = filtered.map(phase => {
+        const phaseTotalItems = phase.topics.length + 1;
+        let phaseCompletedItems = phase.topics.filter(t => state.completed[t.id]).length;
+        if (state.completed[phase.project.id]) phaseCompletedItems++;
+        const isPhaseCleared = phaseCompletedItems === phaseTotalItems;
+
+        const visibleTopics = phase.topics.filter(t => {
+          const isDone = !!state.completed[t.id];
+          if (activeStatusFilter === "pending") return !isDone;
+          if (activeStatusFilter === "completed") return isDone;
+          return true;
+        });
+
+        const topicsHTML = visibleTopics.map(t => {
+          const checked = !!state.completed[t.id];
+          return `
+            <div class="p-3.5 rounded-lg bg-void/70 border ${checked ? 'border-emeraldNeon/35 bg-emeraldNeon/[0.03]' : 'border-slate-800 hover:border-slate-700'} transition flex items-start gap-3.5">
+              <input
+                type="checkbox"
+                class="cyber-check mt-0.5"
+                ${checked ? "checked" : ""}
+                onchange="toggleItem('${t.id}', ${t.xp}, false)"
+                aria-label="Mark ${t.topic} complete"
+              />
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="font-medium text-sm sm:text-base ${checked ? 'line-through text-slate-400' : 'text-slate-100'}">
+                    ${t.topic}
+                  </span>
+                  <span class="text-[11px] font-mono px-2 py-0.5 rounded ${checked ? 'bg-emeraldNeon/15 text-emeraldNeon' : 'bg-slate-800 text-slate-400'}">
+                    +${t.xp} XP
+                  </span>
+                </div>
+                ${renderLinksHTML(t)}
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        const projChecked = !!state.completed[phase.project.id];
+        const showProject = activeStatusFilter === "all" ||
+          (activeStatusFilter === "completed" && projChecked) ||
+          (activeStatusFilter === "pending" && !projChecked);
+        const savedRepo = state.repos[phase.project.id] || "";
+
+        if (visibleTopics.length === 0 && !showProject) {
+          return "";
+        }
+
+        const noteHTML = phase.note ? `
+          <div class="mt-3 p-3 rounded-lg bg-amberNeon/10 border border-amberNeon/35 flex items-start gap-2.5 text-xs sm:text-sm text-amber-200">
+            <span class="font-mono font-bold uppercase px-1.5 py-0.5 rounded bg-amberNeon/20 text-amberNeon shrink-0">
+              ${phase.note.type}
+            </span>
+            <span class="leading-relaxed">${phase.note.text}</span>
+          </div>
+        ` : "";
+
+        return `
+          <article class="hud-card rounded-xl p-5 space-y-4">
+            <!-- Phase Header -->
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+              <div class="flex items-center gap-3">
+                <span class="px-2.5 py-1 rounded bg-cyanNeon/10 border border-cyanNeon/40 font-mono text-xs font-bold text-cyanNeon">
+                  ${phase.phaseLabel}
+                </span>
+                <h2 class="font-display font-bold text-xl sm:text-2xl text-white tracking-wide">
+                  Phase ${phase.id}: ${phase.title}
+                </h2>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <span class="text-xs font-mono px-2.5 py-1 rounded-md bg-panelLight border border-slate-700 text-slate-300">
+                  ${phase.duration}
+                </span>
+                <span class="text-xs font-mono px-2.5 py-1 rounded-md ${isPhaseCleared ? 'bg-emeraldNeon/15 border border-emeraldNeon/40 text-emeraldNeon font-bold' : 'bg-panelLight border border-slate-700 text-slate-400'}">
+                  ${phaseCompletedItems}/${phaseTotalItems} CLEARED
+                </span>
+              </div>
+            </div>
+
+            <!-- Topics List -->
+            ${topicsHTML ? `<div class="space-y-2.5">${topicsHTML}</div>` : ""}
+
+            <!-- Boss Project / Capstone Box -->
+            ${showProject ? `
+            <div class="boss-box ${projChecked ? 'cleared' : ''} rounded-xl p-4 space-y-3">
+              <div class="flex items-start gap-3.5">
+                <input
+                  type="checkbox"
+                  class="cyber-check boss-check mt-0.5"
+                  ${projChecked ? "checked" : ""}
+                  onchange="toggleItem('${phase.project.id}', ${phase.project.xp}, true)"
+                  aria-label="Mark ${phase.project.label} complete"
+                />
+                <div class="flex-1 min-w-0">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="font-display font-bold text-sm sm:text-base uppercase tracking-wider ${projChecked ? 'text-emeraldNeon' : 'text-crimsonNeon'}">
+                      ⚔️ ${phase.project.label}
+                    </span>
+                    <span class="text-xs font-mono font-bold px-2.5 py-0.5 rounded ${projChecked ? 'bg-emeraldNeon/20 text-emeraldNeon' : 'bg-crimsonNeon/20 text-crimsonNeon'}">
+                      BOSS +${phase.project.xp} XP
+                    </span>
+                  </div>
+                  <p class="text-sm sm:text-base text-slate-100 mt-1 leading-relaxed">
+                    ${phase.project.description}
+                  </p>
+                </div>
+              </div>
+
+              <!-- GitHub Proof-of-Work Input -->
+              <div class="pl-0 sm:pl-9 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                <input
+                  type="url"
+                  value="${savedRepo.replace(/"/g, '&quot;')}"
+                  onchange="updateRepo('${phase.project.id}', this.value)"
+                  placeholder="Paste GitHub repo URL for proof-of-work..."
+                  class="flex-1 bg-void/90 border border-slate-700 focus:border-cyanNeon rounded-lg px-3 py-1.5 text-xs font-mono text-slate-200 placeholder-slate-500 outline-none transition"
+                />
+                ${savedRepo ? `
+                  <a href="${savedRepo}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-mono text-cyanNeon text-center transition">
+                    OPEN REPO ↗
+                  </a>
+                ` : ""}
+              </div>
+            </div>
+            ` : ""}
+
+            ${noteHTML}
+          </article>
+        `;
+      }).join("");
+    }
+
+    /**
+     * Deep Work Focus Timer (43m Focus / 17m Rest)
+     */
+    let timerMode = "focus"; // "focus" | "rest"
+    let secondsLeft = 43 * 60;
+    let timerInterval = null;
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, "0");
+      const s = (sec % 60).toString().padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function updateTimerUI() {
+      document.getElementById("timer-display").textContent = formatTime(secondsLeft);
+      const badge = document.getElementById("timer-mode-badge");
+      if (timerMode === "focus") {
+        badge.textContent = "FOCUS";
+        badge.className = "text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-cyanNeon/15 text-cyanNeon";
+      } else {
+        badge.textContent = "REST";
+        badge.className = "text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-emeraldNeon/15 text-emeraldNeon";
+      }
+    }
+
+    function playChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(587.33, ctx.currentTime); // D5
+        osc.frequency.setValueAtTime(880, ctx.currentTime + 0.15); // A5
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.5);
+      } catch (e) {}
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById("timer-btn");
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btn.textContent = "START";
+      } else {
+        btn.textContent = "PAUSE";
+        timerInterval = setInterval(() => {
+          if (secondsLeft > 0) {
+            secondsLeft--;
+            updateTimerUI();
+          } else {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            btn.textContent = "START";
+            playChime();
+            showToast(timerMode === "focus" ? "43m Focus complete! Time for a rest." : "17m Rest complete! Back to building.", "emerald");
+          }
+        }, 1000);
+      }
+    }
+
+    function switchTimerMode() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        document.getElementById("timer-btn").textContent = "START";
+      }
+      timerMode = timerMode === "focus" ? "rest" : "focus";
+      secondsLeft = timerMode === "focus" ? 43 * 60 : 17 * 60;
+      updateTimerUI();
+    }
+
+    function resetTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        document.getElementById("timer-btn").textContent = "START";
+      }
+      secondsLeft = timerMode === "focus" ? 43 * 60 : 17 * 60;
+      updateTimerUI();
+    }
+
+    /**
+     * Export / Import / Reset Save Data
+     */
+    function exportProgress() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state, null, 2));
+      const dlAnchor = document.createElement("a");
+      dlAnchor.setAttribute("href", dataStr);
+      dlAnchor.setAttribute("download", "ai-automation-engineer-save.json");
+      document.body.appendChild(dlAnchor);
+      dlAnchor.click();
+      dlAnchor.remove();
+      showToast("Progress exported!", "cyan");
+    }
+
+    function importProgress(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && typeof parsed.completed === "object") {
+            state = {
+              completed: parsed.completed || {},
+              repos: parsed.repos || {}
+            };
+            saveState();
+            updateHUD();
+            renderPhases();
+            showToast("Progress imported successfully!", "emerald");
+          }
+        } catch (err) {
+          showToast("Invalid save file.", "amber");
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    function confirmResetAll() {
+      const modal = document.getElementById("reset-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeResetModal() {
+      const modal = document.getElementById("reset-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function executeResetAll() {
+      state = { completed: {}, repos: {} };
+      saveState();
+      updateHUD();
+      renderPhases();
+      closeResetModal();
+      showToast("All progress cleared.", "amber");
+    }
+
+    // Boot HUD
+    updateHUD();
+    renderPhases();
+  </script>
+</body>
+</html>
